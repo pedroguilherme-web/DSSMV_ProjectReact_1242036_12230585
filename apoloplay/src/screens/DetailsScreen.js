@@ -17,20 +17,39 @@ import AppContext from "../context/AppContext";
 import { DetailsActions } from "../actions/DetailsActions";
 import PlaylistsActions from "../actions/PlaylistsActions";
 
+const TAG = "[DetailsScreen]";
+
 export default class DetailsScreen extends Component {
     static contextType = AppContext;
 
     constructor(props) {
         super(props);
-        this.state = { showMenu: false };
+        this.state = { showMenu: false, removedFromPlaylist: false };
     }
 
     componentDidMount() {
+        console.log(TAG, "MOUNT", {
+            trackId: this.props.trackId,
+            fromPlaylist: this.props.fromPlaylist,
+            trackUri: this.props.trackUri,
+        });
         this.load();
     }
 
     componentDidUpdate(prevProps) {
-        if (prevProps.trackId !== this.props.trackId) this.load();
+        if (prevProps.trackId !== this.props.trackId) {
+            console.log(TAG, "UPDATE trackId mudou", prevProps.trackId, "->", this.props.trackId);
+            this.setState({ removedFromPlaylist: false }); // reset para nova música
+            this.load();
+        }
+    }
+
+    componentWillUnmount() {
+        console.log(TAG, "UNMOUNT", {
+            trackId: this.props.trackId,
+            fromPlaylist: this.props.fromPlaylist,
+            trackUri: this.props.trackUri,
+        });
     }
 
     getState = () => this.context?.state || {};
@@ -45,6 +64,7 @@ export default class DetailsScreen extends Component {
         const userToken = state?.session?.userToken || "";
         dispatch(DetailsActions.setConnected(!!userToken));
 
+        console.log(TAG, "load() fetchTrackDetails", { trackId });
         DetailsActions.fetchTrackDetails(trackId, dispatch);
     };
 
@@ -65,11 +85,19 @@ export default class DetailsScreen extends Component {
             return;
         }
 
+        console.log(TAG, "onTogglePlay()", { to: !isPlaying });
         dispatch(DetailsActions.setPlaying(!isPlaying));
     };
 
-    openMenu = () => this.setState({ showMenu: true });
-    closeMenu = () => this.setState({ showMenu: false });
+    openMenu = () => {
+        console.log(TAG, "openMenu()");
+        this.setState({ showMenu: true });
+    };
+
+    closeMenu = () => {
+        console.log(TAG, "closeMenu()");
+        this.setState({ showMenu: false });
+    };
 
     resolveTrackUri = () => {
         const state = this.getState();
@@ -82,6 +110,8 @@ export default class DetailsScreen extends Component {
 
     onAddToPlaylist = () => {
         const trackUri = this.resolveTrackUri();
+        console.log(TAG, "onAddToPlaylist()", { trackUri });
+
         this.closeMenu();
         if (!trackUri) return;
 
@@ -91,7 +121,13 @@ export default class DetailsScreen extends Component {
     onRemoveFromThisPlaylist = () => {
         const playlistId = (this.props.fromPlaylist || "").trim();
         const trackUri = this.resolveTrackUri();
+
+        console.log(TAG, "onRemoveFromThisPlaylist()", { playlistId, trackUri });
+
         if (!playlistId || !trackUri) return;
+
+        // ✅ fecha o menu logo (para o overlay não ficar por cima)
+        this.closeMenu();
 
         Alert.alert("Remover", "Remover esta música da playlist?", [
             { text: "Cancelar", style: "cancel" },
@@ -102,10 +138,21 @@ export default class DetailsScreen extends Component {
                     const dispatch = this.context?.dispatch;
                     if (typeof dispatch !== "function") return;
 
-                    await PlaylistsActions.removeTrack(dispatch, this.getState, playlistId, trackUri);
+                    try {
+                        console.log(TAG, "➡️ removeTrack() a chamar action...", { playlistId, trackUri });
 
-                    this.closeMenu();
-                    router.back();
+                        await PlaylistsActions.removeTrack(dispatch, this.getState, playlistId, trackUri);
+
+                        console.log(TAG, "✅ removeTrack() terminou — FICO NO DETAILS (sem router.back)");
+
+                        // opcional: marca como removida para esconder a opção
+                        this.setState({ removedFromPlaylist: true });
+
+                        Alert.alert("OK", "Música removida da playlist.");
+                    } catch (e) {
+                        console.log(TAG, "❌ removeTrack() erro:", e?.message);
+                        Alert.alert("Erro", e?.message || "Falha ao remover");
+                    }
                 },
             },
         ]);
@@ -131,6 +178,7 @@ export default class DetailsScreen extends Component {
         const playText = details.isPlaying ? "⏸️ Pausar" : "▶️ Tocar";
 
         const hasFromPlaylist = !!(this.props.fromPlaylist && String(this.props.fromPlaylist).trim());
+        const canRemove = hasFromPlaylist && !this.state.removedFromPlaylist;
 
         return (
             <View style={styles.root}>
@@ -161,25 +209,29 @@ export default class DetailsScreen extends Component {
 
                     <Text style={styles.status}>{statusText}</Text>
 
+
                     <TouchableOpacity style={styles.playBtn} onPress={this.onTogglePlay} activeOpacity={0.85}>
                         <Text style={styles.playBtnText}>{playText}</Text>
                     </TouchableOpacity>
                 </View>
 
                 <Modal visible={this.state.showMenu} transparent animationType="fade" onRequestClose={this.closeMenu}>
-                    <Pressable style={styles.menuBackdrop} onPress={this.closeMenu}>
+                    {/* ✅ melhor overlay: fecha ao clicar fora, mas não deixa clique passar */}
+                    <View style={{ flex: 1 }}>
+                        <Pressable style={StyleSheet.absoluteFill} onPress={this.closeMenu} />
+
                         <View style={styles.menuCard}>
                             <Pressable style={styles.menuItem} onPress={this.onAddToPlaylist}>
                                 <Text style={styles.menuItemText}>Adicionar à playlist</Text>
                             </Pressable>
 
-                            {hasFromPlaylist ? (
+                            {canRemove ? (
                                 <Pressable style={styles.menuItem} onPress={this.onRemoveFromThisPlaylist}>
-                                    <Text style={styles.menuItemText}>Remover desta playlist</Text>
+                                    <Text style={[styles.menuItemText, { color: "#ff6b6b" }]}>Remover desta playlist</Text>
                                 </Pressable>
                             ) : null}
                         </View>
-                    </Pressable>
+                    </View>
                 </Modal>
             </View>
         );
@@ -224,7 +276,6 @@ const styles = StyleSheet.create({
 
     error: { marginTop: 10, color: "#ff6b6b", fontWeight: "700" },
 
-    menuBackdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.25)" },
     menuCard: {
         position: "absolute",
         right: 14,

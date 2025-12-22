@@ -3,7 +3,7 @@ import ApiClient from "./ApiClient";
 import SpotifyAuthService from "./SpotifyAuthService";
 
 export default class SpotifyService {
-    static BASE = "https://api.spotify.com/v1";
+    static BASE = "https://api.spotify.com/v1"; // CORREÇÃO: O URL base oficial da API do Spotify é este
 
     // ---------- helpers ----------
     static async _get(url, token) {
@@ -51,7 +51,7 @@ export default class SpotifyService {
         return await this._get(url, appToken);
     }
 
-    // ✅ mantém o nome antigo para não rebentar o trending
+    // ✅ Mantém o nome antigo para compatibilidade
     static async getPlaylistTracks(playlistId, limit = 30, offset = 0) {
         return await this.getPlaylistTracksPublic(playlistId, limit, offset);
     }
@@ -82,6 +82,7 @@ export default class SpotifyService {
     }
 
     static async deletePlaylist(userToken, playlistId) {
+        // No Spotify, eliminar = Unfollow
         const url = `${this.BASE}/playlists/${playlistId}/followers`;
         return await this._delete(url, userToken);
     }
@@ -92,12 +93,16 @@ export default class SpotifyService {
     }
 
     static async addTracks(userToken, playlistId, urisCsv) {
+        // urisCsv deve vir separado por vírgulas ou passado via body.
+        // O método POST aceita query param 'uris' OU body JSON.
+        // Aqui mantemos a tua lógica de query param:
         const url = `${this.BASE}/playlists/${playlistId}/tracks?uris=${encodeURIComponent(urisCsv)}`;
         return await this._post(url, userToken, null);
     }
 
     static async removeTracks(userToken, playlistId, uris) {
         const url = `${this.BASE}/playlists/${playlistId}/tracks`;
+        // O endpoint DELETE exige um body com { "tracks": [{ "uri": "..." }] }
         return await this._delete(url, userToken, {
             tracks: (uris || []).map((uri) => ({ uri })),
         });

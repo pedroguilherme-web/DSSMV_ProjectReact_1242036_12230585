@@ -1,0 +1,378 @@
+diff --git a/node_modules/react-native-spotify-remote/android/build.gradle b/node_modules/react-native-spotify-remote/android/build.gradle
+index 381c0cf..38615be 100644
+--- a/node_modules/react-native-spotify-remote/android/build.gradle
++++ b/node_modules/react-native-spotify-remote/android/build.gradle
+@@ -20,7 +20,7 @@ def safeExtGet(prop, fallback) {
+ }
+ 
+ apply plugin: 'com.android.library'
+-apply plugin: 'maven'
++apply plugin: 'maven-publish'
+ 
+ buildscript {
+     // The Android Gradle plugin is only required when opening the android folder stand-alone.
+@@ -39,7 +39,7 @@ buildscript {
+ }
+ 
+ apply plugin: 'com.android.library'
+-apply plugin: 'maven'
++
+ 
+ android {
+     compileSdkVersion safeExtGet('compileSdkVersion', DEFAULT_COMPILE_SDK_VERSION)
+@@ -84,128 +84,11 @@ dependencies {
+     implementation project(path: ':react-native-events')  // From node_module
+     //noinspection GradleDynamicVersion
+     implementation 'com.facebook.react:react-native:+'
+-}
+-
+-def configureReactNativePom(def pom) {
+-    def packageJson = new groovy.json.JsonSlurper().parseText(file('../package.json').text)
+-
+-    pom.project {
+-        name packageJson.title
+-        artifactId packageJson.name
+-        version = packageJson.version
+-        group = "com.reactlibrary"
+-        description packageJson.description
+-        url packageJson.repository.baseUrl
+-
+-        licenses {
+-            license {
+-                name packageJson.license
+-                url packageJson.repository.baseUrl + '/blob/master/' + packageJson.licenseFilename
+-                distribution 'repo'
+-            }
+-        }
++    implementation 'com.fasterxml.jackson.core:jackson-annotations:2.12.0'
+ 
+-        developers {
+-            developer {
+-                id packageJson.author.username
+-                name packageJson.author.name
+-            }
+-        }
+-    }
+ }
+ 
+-afterEvaluate { project ->
+-    // some Gradle build hooks ref:
+-    // https://www.oreilly.com/library/view/gradle-beyond-the/9781449373801/ch03.html
+-    task androidJavadoc(type: Javadoc) {
+-        source = android.sourceSets.main.java.srcDirs
+-        classpath += files(android.bootClasspath)
+-        classpath += files(project.getConfigurations().getByName('compile').asList())
+-        include '**/*.java'
+-    }
+-
+-    task androidJavadocJar(type: Jar, dependsOn: androidJavadoc) {
+-        classifier = 'javadoc'
+-        from androidJavadoc.destinationDir
+-    }
+-
+-    task androidSourcesJar(type: Jar) {
+-        classifier = 'sources'
+-        from android.sourceSets.main.java.srcDirs
+-        include '**/*.java'
+-    }
+-
+-    android.libraryVariants.all { variant ->
+-        def name = variant.name.capitalize()
+-        def javaCompileTask = variant.javaCompileProvider.get()
+-
+-        task "jar${name}"(type: Jar, dependsOn: javaCompileTask) {
+-            from javaCompileTask.destinationDir
+-        }
+-    }
+-
+-    artifacts {
+-        archives androidSourcesJar
+-        archives androidJavadocJar
+-    }
+ 
+-    task installArchives(type: Upload) {
+-        configuration = configurations.archives
+-        repositories.mavenDeployer {
+-            // Deploy to react-native-event-bridge/maven, ready to publish to npm
+-            repository url: "file://${projectDir}/../android/maven"
+-            configureReactNativePom pom
+-        }
+-    }
+-}
+ 
+ 
+ 
+-//buildscript {
+-//    repositories {
+-//        google()
+-//        jcenter()
+-//        mavenCentral()
+-//    }
+-//
+-//    dependencies {
+-//        classpath 'com.android.tools.build:gradle:3.6.1'
+-//    }
+-//}
+-//
+-//apply plugin: 'com.android.library'
+-//
+-//android {
+-//    compileSdkVersion 28
+-//    buildToolsVersion "28.0.3"
+-//
+-//    defaultConfig {
+-//        minSdkVersion 16
+-//        targetSdkVersion 28
+-//        versionCode 1
+-//        versionName "1.0"
+-//    }
+-//    lintOptions {
+-//        abortOnError false
+-//    }
+-//    compileOptions {
+-//        sourceCompatibility = 1.8
+-//        targetCompatibility = 1.8
+-//    }
+-//}
+-//
+-//repositories {
+-//    google()
+-//    maven {
+-//        // All of React Native (JS, Obj-C sources, Android binaries) is installed from npm
+-//        url "$rootDir/../node_modules/react-native/android"
+-//    }
+-//    jcenter()
+-//}
+-//
+-//dependencies {
+-//    implementation project(':spotify-app-remote-release-0.7.0')
+-//    implementation 'com.spotify.android:auth:1.2.3'
+-//    implementation project(path: ':react-native-events')
+-//    implementation 'com.facebook.react:react-native:+'
+-//}
+diff --git a/node_modules/react-native-spotify-remote/android/build/intermediates/aar_metadata/debug/writeDebugAarMetadata/aar-metadata.properties b/node_modules/react-native-spotify-remote/android/build/intermediates/aar_metadata/debug/writeDebugAarMetadata/aar-metadata.properties
+new file mode 100644
+index 0000000..1211b1e
+--- /dev/null
++++ b/node_modules/react-native-spotify-remote/android/build/intermediates/aar_metadata/debug/writeDebugAarMetadata/aar-metadata.properties
+@@ -0,0 +1,6 @@
++aarFormatVersion=1.0
++aarMetadataVersion=1.0
++minCompileSdk=1
++minCompileSdkExtension=0
++minAndroidGradlePluginVersion=1.0.0
++coreLibraryDesugaringEnabled=false
+diff --git a/node_modules/react-native-spotify-remote/android/build/intermediates/incremental/debug/packageDebugResources/compile-file-map.properties b/node_modules/react-native-spotify-remote/android/build/intermediates/incremental/debug/packageDebugResources/compile-file-map.properties
+new file mode 100644
+index 0000000..9bf8db0
+--- /dev/null
++++ b/node_modules/react-native-spotify-remote/android/build/intermediates/incremental/debug/packageDebugResources/compile-file-map.properties
+@@ -0,0 +1 @@
++#Sat Dec 20 04:02:16 WET 2025
+diff --git a/node_modules/react-native-spotify-remote/android/build/intermediates/incremental/debug/packageDebugResources/merger.xml b/node_modules/react-native-spotify-remote/android/build/intermediates/incremental/debug/packageDebugResources/merger.xml
+new file mode 100644
+index 0000000..71c4032
+--- /dev/null
++++ b/node_modules/react-native-spotify-remote/android/build/intermediates/incremental/debug/packageDebugResources/merger.xml
+@@ -0,0 +1,2 @@
++<?xml version="1.0" encoding="utf-8"?>
++<merger version="3"><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="main$Generated" generated="true" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="C:\DSSMV2526\DSSMV_ProjectReact_1242036_12230585\apoloplay\node_modules\react-native-spotify-remote\android\src\main\res"/></dataSet><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="main" generated-set="main$Generated" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="C:\DSSMV2526\DSSMV_ProjectReact_1242036_12230585\apoloplay\node_modules\react-native-spotify-remote\android\src\main\res"/></dataSet><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="debug$Generated" generated="true" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="C:\DSSMV2526\DSSMV_ProjectReact_1242036_12230585\apoloplay\node_modules\react-native-spotify-remote\android\src\debug\res"/></dataSet><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="debug" generated-set="debug$Generated" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="C:\DSSMV2526\DSSMV_ProjectReact_1242036_12230585\apoloplay\node_modules\react-native-spotify-remote\android\src\debug\res"/></dataSet><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="generated$Generated" generated="true" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="C:\DSSMV2526\DSSMV_ProjectReact_1242036_12230585\apoloplay\node_modules\react-native-spotify-remote\android\build\generated\res\resValues\debug"/></dataSet><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="generated" generated-set="generated$Generated" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="C:\DSSMV2526\DSSMV_ProjectReact_1242036_12230585\apoloplay\node_modules\react-native-spotify-remote\android\build\generated\res\resValues\debug"/></dataSet><mergedItems/></merger>
+\ No newline at end of file
+diff --git a/node_modules/react-native-spotify-remote/android/build/intermediates/nested_resources_validation_report/debug/generateDebugResources/nestedResourcesValidationReport.txt b/node_modules/react-native-spotify-remote/android/build/intermediates/nested_resources_validation_report/debug/generateDebugResources/nestedResourcesValidationReport.txt
+new file mode 100644
+index 0000000..08f4ebe
+--- /dev/null
++++ b/node_modules/react-native-spotify-remote/android/build/intermediates/nested_resources_validation_report/debug/generateDebugResources/nestedResourcesValidationReport.txt
+@@ -0,0 +1 @@
++0 Warning/Error
+\ No newline at end of file
+diff --git a/node_modules/react-native-spotify-remote/android/external/SpotifySDK/app-remote-lib/spotify-app-remote-release-0.7.0.aar b/node_modules/react-native-spotify-remote/android/external/SpotifySDK/app-remote-lib/spotify-app-remote-release-0.7.0.aar
+deleted file mode 100644
+index 532e83d..0000000
+Binary files a/node_modules/react-native-spotify-remote/android/external/SpotifySDK/app-remote-lib/spotify-app-remote-release-0.7.0.aar and /dev/null differ
+diff --git a/node_modules/react-native-spotify-remote/android/external/SpotifySDK/app-remote-lib/spotify-app-remote-release-0.8.0.aar b/node_modules/react-native-spotify-remote/android/external/SpotifySDK/app-remote-lib/spotify-app-remote-release-0.8.0.aar
+new file mode 100644
+index 0000000..e69de29
+diff --git a/node_modules/react-native-spotify-remote/android/external/SpotifySDK/auth-lib/spotify-auth-release-1.2.1.aar b/node_modules/react-native-spotify-remote/android/external/SpotifySDK/auth-lib/spotify-auth-release-1.2.1.aar
+deleted file mode 100644
+index 1553e22..0000000
+Binary files a/node_modules/react-native-spotify-remote/android/external/SpotifySDK/auth-lib/spotify-auth-release-1.2.1.aar and /dev/null differ
+diff --git a/node_modules/react-native-spotify-remote/android/external/SpotifySDK/auth-lib/spotify-auth-release-2.1.0.aar b/node_modules/react-native-spotify-remote/android/external/SpotifySDK/auth-lib/spotify-auth-release-2.1.0.aar
+new file mode 100644
+index 0000000..e69de29
+diff --git a/node_modules/react-native-spotify-remote/android/src/main/java/com/reactlibrary/RNSpotifyRemoteAuthModule.java b/node_modules/react-native-spotify-remote/android/src/main/java/com/reactlibrary/RNSpotifyRemoteAuthModule.java
+index 6668798..9ed878e 100644
+--- a/node_modules/react-native-spotify-remote/android/src/main/java/com/reactlibrary/RNSpotifyRemoteAuthModule.java
++++ b/node_modules/react-native-spotify-remote/android/src/main/java/com/reactlibrary/RNSpotifyRemoteAuthModule.java
+@@ -1,4 +1,3 @@
+-
+ package com.reactlibrary;
+ 
+ import android.app.Activity;
+@@ -19,7 +18,6 @@ import com.spotify.sdk.android.auth.AuthorizationResponse;
+ 
+ import java.util.ArrayList;
+ 
+-
+ @ReactModule(name = "RNSpotifyRemoteAuth")
+ public class RNSpotifyRemoteAuthModule extends ReactContextBaseJavaModule implements ActivityEventListener {
+ 
+@@ -30,7 +28,6 @@ public class RNSpotifyRemoteAuthModule extends ReactContextBaseJavaModule implem
+     private ReadableMap mConfig;
+     private ConnectionParams.Builder mConnectionParamsBuilder;
+ 
+-
+     public ConnectionParams.Builder getConnectionParamsBuilder() {
+         return mConnectionParamsBuilder;
+     }
+@@ -44,12 +41,14 @@ public class RNSpotifyRemoteAuthModule extends ReactContextBaseJavaModule implem
+     @ReactMethod
+     public void authorize(ReadableMap config, Promise promise) {
+         mConfig = config;
++
+         String clientId = mConfig.getString("clientID");
+         String redirectUri = mConfig.getString("redirectURL");
+-        Boolean showDialog = mConfig.getBoolean("showDialog");
++        boolean showDialog = mConfig.getBoolean("showDialog");
+         String[] scopes = convertScopes(mConfig);
+-        AuthorizationResponse.Type responseType = mConfig.hasKey("authType") ?
+-                AuthorizationResponse.Type.valueOf(mConfig.getString("authType"))
++
++        AuthorizationResponse.Type responseType = mConfig.hasKey("authType")
++                ? AuthorizationResponse.Type.valueOf(mConfig.getString("authType"))
+                 : AuthorizationResponse.Type.TOKEN;
+ 
+         mConnectionParamsBuilder = new ConnectionParams.Builder(clientId)
+@@ -63,49 +62,69 @@ public class RNSpotifyRemoteAuthModule extends ReactContextBaseJavaModule implem
+                 responseType,
+                 redirectUri
+         );
++
+         builder.setScopes(scopes);
++
+         AuthorizationRequest request = builder.build();
+-        AuthorizationClient.openLoginActivity(getCurrentActivity(), REQUEST_CODE, request);
++
++        Activity activity = getCurrentActivity();
++        if (activity == null) {
++            // ✅ nunca rejeitar com code null
++            authPromise.reject("E_NO_ACTIVITY", "Current activity is null");
++            authPromise = null;
++            mConnectionParamsBuilder = null;
++            return;
++        }
++
++        AuthorizationClient.openLoginActivity(activity, REQUEST_CODE, request);
+     }
+ 
+     @Override
+     public void onNewIntent(Intent intent) {
++        // nothing
+     }
+ 
+     @Override
+     public void onActivityResult(Activity activity, int requestCode, int resultCode, Intent data) {
+-        if (requestCode == REQUEST_CODE) {
+-            AuthorizationResponse response = AuthorizationClient.getResponse(resultCode, data);
+-
+-            switch (response.getType()) {
+-                // Response was successful and contains auth token/code
+-                case TOKEN:
+-                case CODE:
+-                    if (authPromise != null) {
+-                        mAuthResponse = response;
+-                        authPromise.resolve(Convert.toMap(response));
+-                    }
+-                    break;
+-
+-                // Auth flow returned an error
+-                case ERROR:
+-                    if (authPromise != null) {
+-                        String code = response.getCode();
+-                        String error = response.getError();
+-                        authPromise.reject(code, error);
+-                        mConnectionParamsBuilder = null;
+-                    }
+-                    break;
+-
+-                // Most likely auth flow was cancelled
+-                default:
+-                    if (authPromise != null) {
+-                        String code = "500";
+-                        String error = "Cancelled";
+-                        authPromise.reject(code, error);
+-                        mConnectionParamsBuilder = null;
+-                    }
+-            }
++        if (requestCode != REQUEST_CODE) return;
++
++        AuthorizationResponse response = AuthorizationClient.getResponse(resultCode, data);
++
++        switch (response.getType()) {
++            // ✅ Response was successful and contains auth token/code
++            case TOKEN:
++            case CODE:
++                if (authPromise != null) {
++                    mAuthResponse = response;
++                    authPromise.resolve(Convert.toMap(response));
++                    authPromise = null;             // ✅ evita "promise pendurada"
++                }
++                break;
++
++            // ✅ Auth flow returned an error
++            case ERROR:
++                if (authPromise != null) {
++                    // ⚠️ BUG: no flow do Google, response.getCode() pode vir null
++                    String code = response.getCode();
++                    if (code == null || code.trim().isEmpty()) code = "E_SPOTIFY_AUTH";
++
++                    String error = response.getError();
++                    if (error == null || error.trim().isEmpty()) error = "Spotify auth error";
++
++                    authPromise.reject(code, error);
++
++                    authPromise = null;             // ✅ evita dupla resposta
++                    mConnectionParamsBuilder = null;
++                }
++                break;
++
++            // ✅ Most likely auth flow was cancelled
++            default:
++                if (authPromise != null) {
++                    authPromise.reject("E_SPOTIFY_CANCELLED", "Cancelled");
++                    authPromise = null;
++                    mConnectionParamsBuilder = null;
++                }
+         }
+     }
+ 
+@@ -120,7 +139,10 @@ public class RNSpotifyRemoteAuthModule extends ReactContextBaseJavaModule implem
+         mConnectionParamsBuilder = null;
+         mConfig = null;
+ 
+-        AuthorizationClient.clearCookies(this.getReactApplicationContext());
++        //AuthorizationClient.clearCookies(this.getReactApplicationContext());
++
++        AuthorizationClient.clearCookies(this.getReactApplicationContext().getCurrentActivity());
++
+ 
+         RNSpotifyRemoteAppModule remoteModule = reactContext.getNativeModule(RNSpotifyRemoteAppModule.class);
+         if (remoteModule != null) {
+@@ -132,15 +154,14 @@ public class RNSpotifyRemoteAuthModule extends ReactContextBaseJavaModule implem
+ 
+     public String[] convertScopes(ReadableMap config) {
+         ReadableArray arrayOfScopes = config.getArray("scopes");
+-
+-        ArrayList<String> scopesArrayList = new ArrayList<String>();
++        ArrayList<String> scopesArrayList = new ArrayList<>();
+ 
+         for (int i = 0; i < arrayOfScopes.size(); i++) {
+             String scope = arrayOfScopes.getString(i);
+             scopesArrayList.add(scope);
+         }
+ 
+-        return scopesArrayList.toArray(new String[scopesArrayList.size()]);
++        return scopesArrayList.toArray(new String[0]);
+     }
+ 
+     @Override
