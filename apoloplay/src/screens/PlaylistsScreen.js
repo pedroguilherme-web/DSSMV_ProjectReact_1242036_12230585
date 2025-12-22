@@ -65,7 +65,7 @@ export default class PlaylistsScreen extends Component {
             if (shouldLoad) {
                 this._didLoadPlaylistsForToken = token;
                 console.log(TAG, `(${origin}) Token detetado. A carregar playlists...`);
-                PlaylistsActions.load(dispatch, () => state, token);
+                PlaylistsActions.load(dispatch, this.context.state, token);
             }
             return;
         }

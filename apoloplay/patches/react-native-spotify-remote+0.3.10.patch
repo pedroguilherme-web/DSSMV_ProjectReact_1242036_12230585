@@ -1,31 +1,97 @@
 diff --git a/node_modules/react-native-spotify-remote/android/build.gradle b/node_modules/react-native-spotify-remote/android/build.gradle
-index 381c0cf..38615be 100644
+index 381c0cf..31669c8 100644
 --- a/node_modules/react-native-spotify-remote/android/build.gradle
 +++ b/node_modules/react-native-spotify-remote/android/build.gradle
-@@ -20,7 +20,7 @@ def safeExtGet(prop, fallback) {
+@@ -1,32 +1,18 @@
+-// android/build.gradle
++// node_modules/react-native-spotify-remote/android/build.gradle
+ 
+-// based on:
+-//
+-// * https://github.com/facebook/react-native/blob/0.60-stable/template/android/build.gradle
+-//   original location:
+-//   - https://github.com/facebook/react-native/blob/0.58-stable/local-cli/templates/HelloWorld/android/build.gradle
+-//
+-// * https://github.com/facebook/react-native/blob/0.60-stable/template/android/app/build.gradle
+-//   original location:
+-//   - https://github.com/facebook/react-native/blob/0.58-stable/local-cli/templates/HelloWorld/android/app/build.gradle
+-
+-def DEFAULT_COMPILE_SDK_VERSION = 28
+-def DEFAULT_BUILD_TOOLS_VERSION = '28.0.3'
+-def DEFAULT_MIN_SDK_VERSION = 16
+-def DEFAULT_TARGET_SDK_VERSION = 28
++def DEFAULT_COMPILE_SDK_VERSION = 34  // Atualizado para 34
++def DEFAULT_BUILD_TOOLS_VERSION = '34.0.0'
++def DEFAULT_MIN_SDK_VERSION = 24
++def DEFAULT_TARGET_SDK_VERSION = 34
+ 
+ def safeExtGet(prop, fallback) {
+     rootProject.ext.has(prop) ? rootProject.ext.get(prop) : fallback
  }
  
  apply plugin: 'com.android.library'
 -apply plugin: 'maven'
-+apply plugin: 'maven-publish'
++apply plugin: 'maven-publish' // Usamos o moderno maven-publish
  
  buildscript {
-     // The Android Gradle plugin is only required when opening the android folder stand-alone.
-@@ -39,7 +39,7 @@ buildscript {
+-    // The Android Gradle plugin is only required when opening the android folder stand-alone.
+-    // This avoids unnecessary downloads and potential conflicts when the library is included as a
+-    // module dependency in an application project.
+-    // ref: https://docs.gradle.org/current/userguide/tutorial_using_tasks.html#sec:build_script_external_dependencies
+     if (project == rootProject) {
+         repositories {
+             google()
+@@ -38,12 +24,11 @@ buildscript {
+     }
  }
  
- apply plugin: 'com.android.library'
+-apply plugin: 'com.android.library'
 -apply plugin: 'maven'
-+
- 
+-
  android {
++    // Usa as versões seguras ou as definidas no projeto raiz
      compileSdkVersion safeExtGet('compileSdkVersion', DEFAULT_COMPILE_SDK_VERSION)
-@@ -84,128 +84,11 @@ dependencies {
-     implementation project(path: ':react-native-events')  // From node_module
+     buildToolsVersion safeExtGet('buildToolsVersion', DEFAULT_BUILD_TOOLS_VERSION)
++
+     defaultConfig {
+         minSdkVersion safeExtGet('minSdkVersion', DEFAULT_MIN_SDK_VERSION)
+         targetSdkVersion safeExtGet('targetSdkVersion', DEFAULT_TARGET_SDK_VERSION)
+@@ -60,152 +45,30 @@ android {
+ }
+ 
+ repositories {
+-    // ref: https://www.baeldung.com/maven-local-repository
+     mavenLocal()
+     maven {
+-        // All of React Native (JS, Obj-C sources, Android binaries) is installed from npm
++        // React Native (JS, Obj-C sources, Android binaries)
+         url "$rootDir/../node_modules/react-native/android"
+     }
+     maven {
+-        // Android JSC is installed from npm
++        // Android JSC
+         url "$rootDir/../node_modules/jsc-android/dist"
+     }
+     google()
+     jcenter()
+ }
+ 
+-
+-
+ dependencies {
++    // Carrega os .aar externos (Spotify SDK)
+     def externalLibs = fileTree(dir: "$projectDir/external", include: '**/*.aar').collect()
+     println("Adding external libraries ${externalLibs}")
+     implementation files(externalLibs)
+-    implementation "com.google.code.gson:gson:2.8.5"  // needed by spotify-app-remote
+-    implementation project(path: ':react-native-events')  // From node_module
++
++    implementation "com.google.code.gson:gson:2.8.5"
++    implementation project(path: ':react-native-events')
      //noinspection GradleDynamicVersion
      implementation 'com.facebook.react:react-native:+'
--}
--
+ }
+ 
 -def configureReactNativePom(def pom) {
 -    def packageJson = new groovy.json.JsonSlurper().parseText(file('../package.json').text)
 -
@@ -44,8 +110,7 @@ index 381c0cf..38615be 100644
 -                distribution 'repo'
 -            }
 -        }
-+    implementation 'com.fasterxml.jackson.core:jackson-annotations:2.12.0'
- 
+-
 -        developers {
 -            developer {
 -                id packageJson.author.username
@@ -53,8 +118,8 @@ index 381c0cf..38615be 100644
 -            }
 -        }
 -    }
- }
- 
+-}
+-
 -afterEvaluate { project ->
 -    // some Gradle build hooks ref:
 -    // https://www.oreilly.com/library/view/gradle-beyond-the/9781449373801/ch03.html
@@ -89,7 +154,7 @@ index 381c0cf..38615be 100644
 -        archives androidSourcesJar
 -        archives androidJavadocJar
 -    }
- 
+-
 -    task installArchives(type: Upload) {
 -        configuration = configurations.archives
 -        repositories.mavenDeployer {
@@ -99,9 +164,9 @@ index 381c0cf..38615be 100644
 -        }
 -    }
 -}
- 
- 
- 
+-
+-
+-
 -//buildscript {
 -//    repositories {
 -//        google()
@@ -150,6 +215,75 @@ index 381c0cf..38615be 100644
 -//    implementation project(path: ':react-native-events')
 -//    implementation 'com.facebook.react:react-native:+'
 -//}
++// APAGUEI TODA A PARTE DO "configureReactNativePom", "JsonSlurper" e "afterEvaluate"
++// QUE ESTAVA A DAR ERRO. NÃO É NECESSÁRIA PARA CORRER A APP.
+\ No newline at end of file
+diff --git a/node_modules/react-native-spotify-remote/android/build/.transforms/322a9dec4d2e4ada6bf4c26b5980d3cc/results.bin b/node_modules/react-native-spotify-remote/android/build/.transforms/322a9dec4d2e4ada6bf4c26b5980d3cc/results.bin
+new file mode 100644
+index 0000000..0d259dd
+--- /dev/null
++++ b/node_modules/react-native-spotify-remote/android/build/.transforms/322a9dec4d2e4ada6bf4c26b5980d3cc/results.bin
+@@ -0,0 +1 @@
++o/classes
+diff --git a/node_modules/react-native-spotify-remote/android/build/.transforms/322a9dec4d2e4ada6bf4c26b5980d3cc/transformed/classes/classes_dex/classes.dex b/node_modules/react-native-spotify-remote/android/build/.transforms/322a9dec4d2e4ada6bf4c26b5980d3cc/transformed/classes/classes_dex/classes.dex
+new file mode 100644
+index 0000000..cfa150a
+Binary files /dev/null and b/node_modules/react-native-spotify-remote/android/build/.transforms/322a9dec4d2e4ada6bf4c26b5980d3cc/transformed/classes/classes_dex/classes.dex differ
+diff --git a/node_modules/react-native-spotify-remote/android/build/generated/source/buildConfig/debug/com/reactlibrary/BuildConfig.java b/node_modules/react-native-spotify-remote/android/build/generated/source/buildConfig/debug/com/reactlibrary/BuildConfig.java
+new file mode 100644
+index 0000000..4381f65
+--- /dev/null
++++ b/node_modules/react-native-spotify-remote/android/build/generated/source/buildConfig/debug/com/reactlibrary/BuildConfig.java
+@@ -0,0 +1,10 @@
++/**
++ * Automatically generated file. DO NOT MODIFY
++ */
++package com.reactlibrary;
++
++public final class BuildConfig {
++  public static final boolean DEBUG = Boolean.parseBoolean("true");
++  public static final String LIBRARY_PACKAGE_NAME = "com.reactlibrary";
++  public static final String BUILD_TYPE = "debug";
++}
+diff --git a/node_modules/react-native-spotify-remote/android/build/intermediates/aapt_friendly_merged_manifests/debug/processDebugManifest/aapt/AndroidManifest.xml b/node_modules/react-native-spotify-remote/android/build/intermediates/aapt_friendly_merged_manifests/debug/processDebugManifest/aapt/AndroidManifest.xml
+new file mode 100644
+index 0000000..c98700d
+--- /dev/null
++++ b/node_modules/react-native-spotify-remote/android/build/intermediates/aapt_friendly_merged_manifests/debug/processDebugManifest/aapt/AndroidManifest.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<manifest xmlns:android="http://schemas.android.com/apk/res/android"
++    package="com.reactlibrary" >
++
++    <uses-sdk android:minSdkVersion="24" />
++
++</manifest>
+\ No newline at end of file
+diff --git a/node_modules/react-native-spotify-remote/android/build/intermediates/aapt_friendly_merged_manifests/debug/processDebugManifest/aapt/output-metadata.json b/node_modules/react-native-spotify-remote/android/build/intermediates/aapt_friendly_merged_manifests/debug/processDebugManifest/aapt/output-metadata.json
+new file mode 100644
+index 0000000..99bfe68
+--- /dev/null
++++ b/node_modules/react-native-spotify-remote/android/build/intermediates/aapt_friendly_merged_manifests/debug/processDebugManifest/aapt/output-metadata.json
+@@ -0,0 +1,18 @@
++{
++  "version": 3,
++  "artifactType": {
++    "type": "AAPT_FRIENDLY_MERGED_MANIFESTS",
++    "kind": "Directory"
++  },
++  "applicationId": "com.reactlibrary",
++  "variantName": "debug",
++  "elements": [
++    {
++      "type": "SINGLE",
++      "filters": [],
++      "attributes": [],
++      "outputFile": "AndroidManifest.xml"
++    }
++  ],
++  "elementType": "File"
++}
+\ No newline at end of file
 diff --git a/node_modules/react-native-spotify-remote/android/build/intermediates/aar_metadata/debug/writeDebugAarMetadata/aar-metadata.properties b/node_modules/react-native-spotify-remote/android/build/intermediates/aar_metadata/debug/writeDebugAarMetadata/aar-metadata.properties
 new file mode 100644
 index 0000000..1211b1e
@@ -162,13 +296,32 @@ index 0000000..1211b1e
 +minCompileSdkExtension=0
 +minAndroidGradlePluginVersion=1.0.0
 +coreLibraryDesugaringEnabled=false
+diff --git a/node_modules/react-native-spotify-remote/android/build/intermediates/annotation_processor_list/debug/javaPreCompileDebug/annotationProcessors.json b/node_modules/react-native-spotify-remote/android/build/intermediates/annotation_processor_list/debug/javaPreCompileDebug/annotationProcessors.json
+new file mode 100644
+index 0000000..9e26dfe
+--- /dev/null
++++ b/node_modules/react-native-spotify-remote/android/build/intermediates/annotation_processor_list/debug/javaPreCompileDebug/annotationProcessors.json
+@@ -0,0 +1 @@
++{}
+\ No newline at end of file
+diff --git a/node_modules/react-native-spotify-remote/android/build/intermediates/compile_library_classes_jar/debug/bundleLibCompileToJarDebug/classes.jar b/node_modules/react-native-spotify-remote/android/build/intermediates/compile_library_classes_jar/debug/bundleLibCompileToJarDebug/classes.jar
+new file mode 100644
+index 0000000..6c3f9be
+Binary files /dev/null and b/node_modules/react-native-spotify-remote/android/build/intermediates/compile_library_classes_jar/debug/bundleLibCompileToJarDebug/classes.jar differ
+diff --git a/node_modules/react-native-spotify-remote/android/build/intermediates/compile_r_class_jar/debug/generateDebugRFile/R.jar b/node_modules/react-native-spotify-remote/android/build/intermediates/compile_r_class_jar/debug/generateDebugRFile/R.jar
+new file mode 100644
+index 0000000..89780f8
+Binary files /dev/null and b/node_modules/react-native-spotify-remote/android/build/intermediates/compile_r_class_jar/debug/generateDebugRFile/R.jar differ
+diff --git a/node_modules/react-native-spotify-remote/android/build/intermediates/compile_symbol_list/debug/generateDebugRFile/R.txt b/node_modules/react-native-spotify-remote/android/build/intermediates/compile_symbol_list/debug/generateDebugRFile/R.txt
+new file mode 100644
+index 0000000..e69de29
 diff --git a/node_modules/react-native-spotify-remote/android/build/intermediates/incremental/debug/packageDebugResources/compile-file-map.properties b/node_modules/react-native-spotify-remote/android/build/intermediates/incremental/debug/packageDebugResources/compile-file-map.properties
 new file mode 100644
-index 0000000..9bf8db0
+index 0000000..e409f05
 --- /dev/null
 +++ b/node_modules/react-native-spotify-remote/android/build/intermediates/incremental/debug/packageDebugResources/compile-file-map.properties
 @@ -0,0 +1 @@
-+#Sat Dec 20 04:02:16 WET 2025
++#Fri Dec 19 06:43:03 WET 2025
 diff --git a/node_modules/react-native-spotify-remote/android/build/intermediates/incremental/debug/packageDebugResources/merger.xml b/node_modules/react-native-spotify-remote/android/build/intermediates/incremental/debug/packageDebugResources/merger.xml
 new file mode 100644
 index 0000000..71c4032
@@ -178,6 +331,108 @@ index 0000000..71c4032
 +<?xml version="1.0" encoding="utf-8"?>
 +<merger version="3"><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="main$Generated" generated="true" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="C:\DSSMV2526\DSSMV_ProjectReact_1242036_12230585\apoloplay\node_modules\react-native-spotify-remote\android\src\main\res"/></dataSet><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="main" generated-set="main$Generated" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="C:\DSSMV2526\DSSMV_ProjectReact_1242036_12230585\apoloplay\node_modules\react-native-spotify-remote\android\src\main\res"/></dataSet><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="debug$Generated" generated="true" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="C:\DSSMV2526\DSSMV_ProjectReact_1242036_12230585\apoloplay\node_modules\react-native-spotify-remote\android\src\debug\res"/></dataSet><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="debug" generated-set="debug$Generated" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="C:\DSSMV2526\DSSMV_ProjectReact_1242036_12230585\apoloplay\node_modules\react-native-spotify-remote\android\src\debug\res"/></dataSet><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="generated$Generated" generated="true" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="C:\DSSMV2526\DSSMV_ProjectReact_1242036_12230585\apoloplay\node_modules\react-native-spotify-remote\android\build\generated\res\resValues\debug"/></dataSet><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="generated" generated-set="generated$Generated" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="C:\DSSMV2526\DSSMV_ProjectReact_1242036_12230585\apoloplay\node_modules\react-native-spotify-remote\android\build\generated\res\resValues\debug"/></dataSet><mergedItems/></merger>
 \ No newline at end of file
+diff --git a/node_modules/react-native-spotify-remote/android/build/intermediates/incremental/mergeDebugAssets/merger.xml b/node_modules/react-native-spotify-remote/android/build/intermediates/incremental/mergeDebugAssets/merger.xml
+new file mode 100644
+index 0000000..cad3254
+--- /dev/null
++++ b/node_modules/react-native-spotify-remote/android/build/intermediates/incremental/mergeDebugAssets/merger.xml
+@@ -0,0 +1,2 @@
++<?xml version="1.0" encoding="utf-8"?>
++<merger version="3"><dataSet config="main" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="C:\DSSMV2526\DSSMV_ProjectReact_1242036_12230585\apoloplay\node_modules\react-native-spotify-remote\android\src\main\assets"/></dataSet><dataSet config="debug" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="C:\DSSMV2526\DSSMV_ProjectReact_1242036_12230585\apoloplay\node_modules\react-native-spotify-remote\android\src\debug\assets"/></dataSet><dataSet config="generated" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="C:\DSSMV2526\DSSMV_ProjectReact_1242036_12230585\apoloplay\node_modules\react-native-spotify-remote\android\build\intermediates\shader_assets\debug\compileDebugShaders\out"/></dataSet></merger>
+\ No newline at end of file
+diff --git a/node_modules/react-native-spotify-remote/android/build/intermediates/incremental/mergeDebugJniLibFolders/merger.xml b/node_modules/react-native-spotify-remote/android/build/intermediates/incremental/mergeDebugJniLibFolders/merger.xml
+new file mode 100644
+index 0000000..21a6953
+--- /dev/null
++++ b/node_modules/react-native-spotify-remote/android/build/intermediates/incremental/mergeDebugJniLibFolders/merger.xml
+@@ -0,0 +1,2 @@
++<?xml version="1.0" encoding="utf-8"?>
++<merger version="3"><dataSet config="main" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="C:\DSSMV2526\DSSMV_ProjectReact_1242036_12230585\apoloplay\node_modules\react-native-spotify-remote\android\src\main\jniLibs"/></dataSet><dataSet config="debug" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="C:\DSSMV2526\DSSMV_ProjectReact_1242036_12230585\apoloplay\node_modules\react-native-spotify-remote\android\src\debug\jniLibs"/></dataSet></merger>
+\ No newline at end of file
+diff --git a/node_modules/react-native-spotify-remote/android/build/intermediates/incremental/mergeDebugShaders/merger.xml b/node_modules/react-native-spotify-remote/android/build/intermediates/incremental/mergeDebugShaders/merger.xml
+new file mode 100644
+index 0000000..995277a
+--- /dev/null
++++ b/node_modules/react-native-spotify-remote/android/build/intermediates/incremental/mergeDebugShaders/merger.xml
+@@ -0,0 +1,2 @@
++<?xml version="1.0" encoding="utf-8"?>
++<merger version="3"><dataSet config="main" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="C:\DSSMV2526\DSSMV_ProjectReact_1242036_12230585\apoloplay\node_modules\react-native-spotify-remote\android\src\main\shaders"/></dataSet><dataSet config="debug" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="C:\DSSMV2526\DSSMV_ProjectReact_1242036_12230585\apoloplay\node_modules\react-native-spotify-remote\android\src\debug\shaders"/></dataSet></merger>
+\ No newline at end of file
+diff --git a/node_modules/react-native-spotify-remote/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/reactlibrary/BuildConfig.class b/node_modules/react-native-spotify-remote/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/reactlibrary/BuildConfig.class
+new file mode 100644
+index 0000000..ef22f74
+Binary files /dev/null and b/node_modules/react-native-spotify-remote/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/reactlibrary/BuildConfig.class differ
+diff --git a/node_modules/react-native-spotify-remote/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/reactlibrary/Convert$1.class b/node_modules/react-native-spotify-remote/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/reactlibrary/Convert$1.class
+new file mode 100644
+index 0000000..d3501c9
+Binary files /dev/null and b/node_modules/react-native-spotify-remote/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/reactlibrary/Convert$1.class differ
+diff --git a/node_modules/react-native-spotify-remote/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/reactlibrary/Convert.class b/node_modules/react-native-spotify-remote/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/reactlibrary/Convert.class
+new file mode 100644
+index 0000000..3047261
+Binary files /dev/null and b/node_modules/react-native-spotify-remote/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/reactlibrary/Convert.class differ
+diff --git a/node_modules/react-native-spotify-remote/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/reactlibrary/RNSpotifyRemoteAppModule$1.class b/node_modules/react-native-spotify-remote/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/reactlibrary/RNSpotifyRemoteAppModule$1.class
+new file mode 100644
+index 0000000..2bbd108
+Binary files /dev/null and b/node_modules/react-native-spotify-remote/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/reactlibrary/RNSpotifyRemoteAppModule$1.class differ
+diff --git a/node_modules/react-native-spotify-remote/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/reactlibrary/RNSpotifyRemoteAppModule.class b/node_modules/react-native-spotify-remote/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/reactlibrary/RNSpotifyRemoteAppModule.class
+new file mode 100644
+index 0000000..d94b93d
+Binary files /dev/null and b/node_modules/react-native-spotify-remote/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/reactlibrary/RNSpotifyRemoteAppModule.class differ
+diff --git a/node_modules/react-native-spotify-remote/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/reactlibrary/RNSpotifyRemoteAuthModule$1.class b/node_modules/react-native-spotify-remote/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/reactlibrary/RNSpotifyRemoteAuthModule$1.class
+new file mode 100644
+index 0000000..a705915
+Binary files /dev/null and b/node_modules/react-native-spotify-remote/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/reactlibrary/RNSpotifyRemoteAuthModule$1.class differ
+diff --git a/node_modules/react-native-spotify-remote/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/reactlibrary/RNSpotifyRemoteAuthModule.class b/node_modules/react-native-spotify-remote/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/reactlibrary/RNSpotifyRemoteAuthModule.class
+new file mode 100644
+index 0000000..ddb14df
+Binary files /dev/null and b/node_modules/react-native-spotify-remote/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/reactlibrary/RNSpotifyRemoteAuthModule.class differ
+diff --git a/node_modules/react-native-spotify-remote/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/reactlibrary/RNSpotifyRemotePackage.class b/node_modules/react-native-spotify-remote/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/reactlibrary/RNSpotifyRemotePackage.class
+new file mode 100644
+index 0000000..b0414c8
+Binary files /dev/null and b/node_modules/react-native-spotify-remote/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/reactlibrary/RNSpotifyRemotePackage.class differ
+diff --git a/node_modules/react-native-spotify-remote/android/build/intermediates/local_only_symbol_list/debug/parseDebugLocalResources/R-def.txt b/node_modules/react-native-spotify-remote/android/build/intermediates/local_only_symbol_list/debug/parseDebugLocalResources/R-def.txt
+new file mode 100644
+index 0000000..78ac5b8
+--- /dev/null
++++ b/node_modules/react-native-spotify-remote/android/build/intermediates/local_only_symbol_list/debug/parseDebugLocalResources/R-def.txt
+@@ -0,0 +1,2 @@
++R_DEF: Internal format may change without notice
++local
+diff --git a/node_modules/react-native-spotify-remote/android/build/intermediates/manifest_merge_blame_file/debug/processDebugManifest/manifest-merger-blame-debug-report.txt b/node_modules/react-native-spotify-remote/android/build/intermediates/manifest_merge_blame_file/debug/processDebugManifest/manifest-merger-blame-debug-report.txt
+new file mode 100644
+index 0000000..1f97891
+--- /dev/null
++++ b/node_modules/react-native-spotify-remote/android/build/intermediates/manifest_merge_blame_file/debug/processDebugManifest/manifest-merger-blame-debug-report.txt
+@@ -0,0 +1,7 @@
++1<?xml version="1.0" encoding="utf-8"?>
++2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
++3    package="com.reactlibrary" >
++4
++5    <uses-sdk android:minSdkVersion="24" />
++6
++7</manifest>
+diff --git a/node_modules/react-native-spotify-remote/android/build/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml b/node_modules/react-native-spotify-remote/android/build/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml
+new file mode 100644
+index 0000000..c98700d
+--- /dev/null
++++ b/node_modules/react-native-spotify-remote/android/build/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<manifest xmlns:android="http://schemas.android.com/apk/res/android"
++    package="com.reactlibrary" >
++
++    <uses-sdk android:minSdkVersion="24" />
++
++</manifest>
+\ No newline at end of file
+diff --git a/node_modules/react-native-spotify-remote/android/build/intermediates/navigation_json/debug/extractDeepLinksDebug/navigation.json b/node_modules/react-native-spotify-remote/android/build/intermediates/navigation_json/debug/extractDeepLinksDebug/navigation.json
+new file mode 100644
+index 0000000..0637a08
+--- /dev/null
++++ b/node_modules/react-native-spotify-remote/android/build/intermediates/navigation_json/debug/extractDeepLinksDebug/navigation.json
+@@ -0,0 +1 @@
++[]
+\ No newline at end of file
 diff --git a/node_modules/react-native-spotify-remote/android/build/intermediates/nested_resources_validation_report/debug/generateDebugResources/nestedResourcesValidationReport.txt b/node_modules/react-native-spotify-remote/android/build/intermediates/nested_resources_validation_report/debug/generateDebugResources/nestedResourcesValidationReport.txt
 new file mode 100644
 index 0000000..08f4ebe
@@ -186,193 +441,70 @@ index 0000000..08f4ebe
 @@ -0,0 +1 @@
 +0 Warning/Error
 \ No newline at end of file
+diff --git a/node_modules/react-native-spotify-remote/android/build/intermediates/runtime_library_classes_jar/debug/bundleLibRuntimeToJarDebug/classes.jar b/node_modules/react-native-spotify-remote/android/build/intermediates/runtime_library_classes_jar/debug/bundleLibRuntimeToJarDebug/classes.jar
+new file mode 100644
+index 0000000..5b8eda2
+Binary files /dev/null and b/node_modules/react-native-spotify-remote/android/build/intermediates/runtime_library_classes_jar/debug/bundleLibRuntimeToJarDebug/classes.jar differ
+diff --git a/node_modules/react-native-spotify-remote/android/build/intermediates/symbol_list_with_package_name/debug/generateDebugRFile/package-aware-r.txt b/node_modules/react-native-spotify-remote/android/build/intermediates/symbol_list_with_package_name/debug/generateDebugRFile/package-aware-r.txt
+new file mode 100644
+index 0000000..4a700b6
+--- /dev/null
++++ b/node_modules/react-native-spotify-remote/android/build/intermediates/symbol_list_with_package_name/debug/generateDebugRFile/package-aware-r.txt
+@@ -0,0 +1 @@
++com.reactlibrary
+diff --git a/node_modules/react-native-spotify-remote/android/build/outputs/logs/manifest-merger-debug-report.txt b/node_modules/react-native-spotify-remote/android/build/outputs/logs/manifest-merger-debug-report.txt
+new file mode 100644
+index 0000000..16f46e7
+--- /dev/null
++++ b/node_modules/react-native-spotify-remote/android/build/outputs/logs/manifest-merger-debug-report.txt
+@@ -0,0 +1,17 @@
++-- Merging decision tree log ---
++manifest
++ADDED from C:\DSSMV2526\DSSMV_ProjectReact_1242036_12230585\apoloplay\node_modules\react-native-spotify-remote\android\src\main\AndroidManifest.xml:2:1-5:12
++INJECTED from C:\DSSMV2526\DSSMV_ProjectReact_1242036_12230585\apoloplay\node_modules\react-native-spotify-remote\android\src\main\AndroidManifest.xml:2:1-5:12
++	package
++		ADDED from C:\DSSMV2526\DSSMV_ProjectReact_1242036_12230585\apoloplay\node_modules\react-native-spotify-remote\android\src\main\AndroidManifest.xml:3:11-37
++		INJECTED from C:\DSSMV2526\DSSMV_ProjectReact_1242036_12230585\apoloplay\node_modules\react-native-spotify-remote\android\src\main\AndroidManifest.xml
++	xmlns:android
++		ADDED from C:\DSSMV2526\DSSMV_ProjectReact_1242036_12230585\apoloplay\node_modules\react-native-spotify-remote\android\src\main\AndroidManifest.xml:2:11-69
++uses-sdk
++INJECTED from C:\DSSMV2526\DSSMV_ProjectReact_1242036_12230585\apoloplay\node_modules\react-native-spotify-remote\android\src\main\AndroidManifest.xml reason: use-sdk injection requested
++INJECTED from C:\DSSMV2526\DSSMV_ProjectReact_1242036_12230585\apoloplay\node_modules\react-native-spotify-remote\android\src\main\AndroidManifest.xml
++INJECTED from C:\DSSMV2526\DSSMV_ProjectReact_1242036_12230585\apoloplay\node_modules\react-native-spotify-remote\android\src\main\AndroidManifest.xml
++	android:targetSdkVersion
++		INJECTED from C:\DSSMV2526\DSSMV_ProjectReact_1242036_12230585\apoloplay\node_modules\react-native-spotify-remote\android\src\main\AndroidManifest.xml
++	android:minSdkVersion
++		INJECTED from C:\DSSMV2526\DSSMV_ProjectReact_1242036_12230585\apoloplay\node_modules\react-native-spotify-remote\android\src\main\AndroidManifest.xml
+diff --git a/node_modules/react-native-spotify-remote/android/build/tmp/compileDebugJavaWithJavac/previous-compilation-data.bin b/node_modules/react-native-spotify-remote/android/build/tmp/compileDebugJavaWithJavac/previous-compilation-data.bin
+new file mode 100644
+index 0000000..4de6cde
+Binary files /dev/null and b/node_modules/react-native-spotify-remote/android/build/tmp/compileDebugJavaWithJavac/previous-compilation-data.bin differ
 diff --git a/node_modules/react-native-spotify-remote/android/external/SpotifySDK/app-remote-lib/spotify-app-remote-release-0.7.0.aar b/node_modules/react-native-spotify-remote/android/external/SpotifySDK/app-remote-lib/spotify-app-remote-release-0.7.0.aar
 deleted file mode 100644
 index 532e83d..0000000
 Binary files a/node_modules/react-native-spotify-remote/android/external/SpotifySDK/app-remote-lib/spotify-app-remote-release-0.7.0.aar and /dev/null differ
 diff --git a/node_modules/react-native-spotify-remote/android/external/SpotifySDK/app-remote-lib/spotify-app-remote-release-0.8.0.aar b/node_modules/react-native-spotify-remote/android/external/SpotifySDK/app-remote-lib/spotify-app-remote-release-0.8.0.aar
 new file mode 100644
-index 0000000..e69de29
+index 0000000..ec49aad
+Binary files /dev/null and b/node_modules/react-native-spotify-remote/android/external/SpotifySDK/app-remote-lib/spotify-app-remote-release-0.8.0.aar differ
 diff --git a/node_modules/react-native-spotify-remote/android/external/SpotifySDK/auth-lib/spotify-auth-release-1.2.1.aar b/node_modules/react-native-spotify-remote/android/external/SpotifySDK/auth-lib/spotify-auth-release-1.2.1.aar
 deleted file mode 100644
 index 1553e22..0000000
 Binary files a/node_modules/react-native-spotify-remote/android/external/SpotifySDK/auth-lib/spotify-auth-release-1.2.1.aar and /dev/null differ
 diff --git a/node_modules/react-native-spotify-remote/android/external/SpotifySDK/auth-lib/spotify-auth-release-2.1.0.aar b/node_modules/react-native-spotify-remote/android/external/SpotifySDK/auth-lib/spotify-auth-release-2.1.0.aar
 new file mode 100644
-index 0000000..e69de29
+index 0000000..629ce6f
+Binary files /dev/null and b/node_modules/react-native-spotify-remote/android/external/SpotifySDK/auth-lib/spotify-auth-release-2.1.0.aar differ
 diff --git a/node_modules/react-native-spotify-remote/android/src/main/java/com/reactlibrary/RNSpotifyRemoteAuthModule.java b/node_modules/react-native-spotify-remote/android/src/main/java/com/reactlibrary/RNSpotifyRemoteAuthModule.java
-index 6668798..9ed878e 100644
+index 6668798..8362e5c 100644
 --- a/node_modules/react-native-spotify-remote/android/src/main/java/com/reactlibrary/RNSpotifyRemoteAuthModule.java
 +++ b/node_modules/react-native-spotify-remote/android/src/main/java/com/reactlibrary/RNSpotifyRemoteAuthModule.java
-@@ -1,4 +1,3 @@
--
- package com.reactlibrary;
- 
- import android.app.Activity;
-@@ -19,7 +18,6 @@ import com.spotify.sdk.android.auth.AuthorizationResponse;
- 
- import java.util.ArrayList;
- 
--
- @ReactModule(name = "RNSpotifyRemoteAuth")
- public class RNSpotifyRemoteAuthModule extends ReactContextBaseJavaModule implements ActivityEventListener {
- 
-@@ -30,7 +28,6 @@ public class RNSpotifyRemoteAuthModule extends ReactContextBaseJavaModule implem
-     private ReadableMap mConfig;
-     private ConnectionParams.Builder mConnectionParamsBuilder;
- 
--
-     public ConnectionParams.Builder getConnectionParamsBuilder() {
-         return mConnectionParamsBuilder;
-     }
-@@ -44,12 +41,14 @@ public class RNSpotifyRemoteAuthModule extends ReactContextBaseJavaModule implem
-     @ReactMethod
-     public void authorize(ReadableMap config, Promise promise) {
-         mConfig = config;
-+
-         String clientId = mConfig.getString("clientID");
-         String redirectUri = mConfig.getString("redirectURL");
--        Boolean showDialog = mConfig.getBoolean("showDialog");
-+        boolean showDialog = mConfig.getBoolean("showDialog");
-         String[] scopes = convertScopes(mConfig);
--        AuthorizationResponse.Type responseType = mConfig.hasKey("authType") ?
--                AuthorizationResponse.Type.valueOf(mConfig.getString("authType"))
-+
-+        AuthorizationResponse.Type responseType = mConfig.hasKey("authType")
-+                ? AuthorizationResponse.Type.valueOf(mConfig.getString("authType"))
-                 : AuthorizationResponse.Type.TOKEN;
- 
-         mConnectionParamsBuilder = new ConnectionParams.Builder(clientId)
-@@ -63,49 +62,69 @@ public class RNSpotifyRemoteAuthModule extends ReactContextBaseJavaModule implem
-                 responseType,
-                 redirectUri
-         );
-+
-         builder.setScopes(scopes);
-+
-         AuthorizationRequest request = builder.build();
--        AuthorizationClient.openLoginActivity(getCurrentActivity(), REQUEST_CODE, request);
-+
-+        Activity activity = getCurrentActivity();
-+        if (activity == null) {
-+            // ✅ nunca rejeitar com code null
-+            authPromise.reject("E_NO_ACTIVITY", "Current activity is null");
-+            authPromise = null;
-+            mConnectionParamsBuilder = null;
-+            return;
-+        }
-+
-+        AuthorizationClient.openLoginActivity(activity, REQUEST_CODE, request);
-     }
- 
-     @Override
-     public void onNewIntent(Intent intent) {
-+        // nothing
-     }
- 
-     @Override
-     public void onActivityResult(Activity activity, int requestCode, int resultCode, Intent data) {
--        if (requestCode == REQUEST_CODE) {
--            AuthorizationResponse response = AuthorizationClient.getResponse(resultCode, data);
--
--            switch (response.getType()) {
--                // Response was successful and contains auth token/code
--                case TOKEN:
--                case CODE:
--                    if (authPromise != null) {
--                        mAuthResponse = response;
--                        authPromise.resolve(Convert.toMap(response));
--                    }
--                    break;
--
--                // Auth flow returned an error
--                case ERROR:
--                    if (authPromise != null) {
--                        String code = response.getCode();
--                        String error = response.getError();
--                        authPromise.reject(code, error);
--                        mConnectionParamsBuilder = null;
--                    }
--                    break;
--
--                // Most likely auth flow was cancelled
--                default:
--                    if (authPromise != null) {
--                        String code = "500";
--                        String error = "Cancelled";
--                        authPromise.reject(code, error);
--                        mConnectionParamsBuilder = null;
--                    }
--            }
-+        if (requestCode != REQUEST_CODE) return;
-+
-+        AuthorizationResponse response = AuthorizationClient.getResponse(resultCode, data);
-+
-+        switch (response.getType()) {
-+            // ✅ Response was successful and contains auth token/code
-+            case TOKEN:
-+            case CODE:
-+                if (authPromise != null) {
-+                    mAuthResponse = response;
-+                    authPromise.resolve(Convert.toMap(response));
-+                    authPromise = null;             // ✅ evita "promise pendurada"
-+                }
-+                break;
-+
-+            // ✅ Auth flow returned an error
-+            case ERROR:
-+                if (authPromise != null) {
-+                    // ⚠️ BUG: no flow do Google, response.getCode() pode vir null
-+                    String code = response.getCode();
-+                    if (code == null || code.trim().isEmpty()) code = "E_SPOTIFY_AUTH";
-+
-+                    String error = response.getError();
-+                    if (error == null || error.trim().isEmpty()) error = "Spotify auth error";
-+
-+                    authPromise.reject(code, error);
-+
-+                    authPromise = null;             // ✅ evita dupla resposta
-+                    mConnectionParamsBuilder = null;
-+                }
-+                break;
-+
-+            // ✅ Most likely auth flow was cancelled
-+            default:
-+                if (authPromise != null) {
-+                    authPromise.reject("E_SPOTIFY_CANCELLED", "Cancelled");
-+                    authPromise = null;
-+                    mConnectionParamsBuilder = null;
-+                }
-         }
-     }
- 
-@@ -120,7 +139,10 @@ public class RNSpotifyRemoteAuthModule extends ReactContextBaseJavaModule implem
+@@ -120,7 +120,7 @@ public class RNSpotifyRemoteAuthModule extends ReactContextBaseJavaModule implem
          mConnectionParamsBuilder = null;
          mConfig = null;
  
 -        AuthorizationClient.clearCookies(this.getReactApplicationContext());
-+        //AuthorizationClient.clearCookies(this.getReactApplicationContext());
-+
-+        AuthorizationClient.clearCookies(this.getReactApplicationContext().getCurrentActivity());
-+
++//        AuthorizationClient.clearCookies(this.getReactApplicationContext());
  
          RNSpotifyRemoteAppModule remoteModule = reactContext.getNativeModule(RNSpotifyRemoteAppModule.class);
          if (remoteModule != null) {
-@@ -132,15 +154,14 @@ public class RNSpotifyRemoteAuthModule extends ReactContextBaseJavaModule implem
- 
-     public String[] convertScopes(ReadableMap config) {
-         ReadableArray arrayOfScopes = config.getArray("scopes");
--
--        ArrayList<String> scopesArrayList = new ArrayList<String>();
-+        ArrayList<String> scopesArrayList = new ArrayList<>();
- 
-         for (int i = 0; i < arrayOfScopes.size(); i++) {
-             String scope = arrayOfScopes.getString(i);
-             scopesArrayList.add(scope);
-         }
- 
--        return scopesArrayList.toArray(new String[scopesArrayList.size()]);
-+        return scopesArrayList.toArray(new String[0]);
-     }
- 
-     @Override
