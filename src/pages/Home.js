@@ -1,13 +1,14 @@
 import React from 'react';
+import ShazamButton from '../../components/ShazamButton/ShazamButton';
 import './Home.css';
 
 function Home() {
   return (
     <div className="home-container">
-      <h1>Bem-vindo ao seu Projeto React</h1>
-      <p>
-        Esta é a sua página inicial. Comece a editar <code>src/pages/Home.js</code>.
-      </p>
+      <h1>Reconhecimento de Música</h1>
+      <p>Toque no botão abaixo para identificar a música que está a tocar.</p>
+      
+      <ShazamButton />
     </div>
   );
 }
